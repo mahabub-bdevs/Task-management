@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-
 import '../../../core/core.dart';
+import '../../../routes/app_routes.dart';
 import '../controller/main_controller.dart';
 import '../widgets/main_bottom_nav_bar.dart';
 import '../widgets/main_navigation_rail.dart';
-import '../widgets/main_app_bar.dart';
 
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key});
@@ -17,8 +16,8 @@ class MainScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colors.background,
-      // appBar: MainAppBar(controller: controller),
-      // ── Desktop/Tablet: side NavigationRail ──────────────────────────────
+
+      // ── Desktop/Tablet: side NavigationRail ─────────────────────────────
       body: isTablet || isDesktop
           ? Row(
               children: [
@@ -34,14 +33,27 @@ class MainScreen extends StatelessWidget {
                 ),
               ],
             )
-          // ── Mobile: regular body ─────────────────────────────────────────
+          // ── Mobile: regular body ──────────────────────────────────────────
           : Obx(
               () => IndexedStack(
                 index: controller.currentIndex.value,
                 children: controller.screens,
               ),
             ),
-      // Only show bottom nav on mobile
+
+      // ── FAB (mobile only) ────────────────────────────────────────────────
+      floatingActionButton: (isTablet || isDesktop)
+          ? null
+          : FloatingActionButton(
+              shape: const CircleBorder(),
+              onPressed: () {
+                Get.toNamed(AppRoutes.addProduct);
+              },
+              backgroundColor: colors.primary,
+              child: const Icon(Icons.add, color: Colors.white),
+            ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      // ── Bottom Nav (mobile only) ─────────────────────────────────────────
       bottomNavigationBar: (isTablet || isDesktop)
           ? null
           : MainBottomNavBar(controller: controller),

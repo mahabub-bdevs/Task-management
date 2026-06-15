@@ -1,55 +1,64 @@
+import 'package:animated_bottom_navigation_bar/animated_bottom_navigation_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../core/core.dart';
 import '../controller/main_controller.dart';
 
-/// The bottom navigation bar used on mobile/tablet screens.
 class MainBottomNavBar extends StatelessWidget {
   final MainController controller;
 
   const MainBottomNavBar({super.key, required this.controller});
 
+  // ── Icon list (same order as tabs) ──────────────────────────────────────
+  static const List<IconData> _inactiveIcons = [
+    Icons.home_outlined,
+    Icons.calendar_month,
+
+    Icons.book_sharp,
+    Icons.person,
+  ];
+
+  static const List<IconData> _activeIcons = [
+    Icons.home_rounded,
+    Icons.calendar_month,
+
+    Icons.book_sharp,
+    Icons.person_rounded,
+  ];
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
-    return Obx(
-      () => BottomNavigationBar(
-        currentIndex: controller.currentIndex.value,
+    return Obx(() {
+      final currentIndex = controller.currentIndex.value;
+
+      return AnimatedBottomNavigationBar.builder(
+        itemCount: _inactiveIcons.length,
+        tabBuilder: (int index, bool isActive) {
+          final icon = isActive ? _activeIcons[index] : _inactiveIcons[index];
+          final color = isActive ? colors.primary : colors.textHint;
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [Icon(icon, color: color, size: 30)],
+          );
+        },
+        activeIndex: currentIndex,
         onTap: controller.changeTabIndex,
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: colors.primary,
-        unselectedItemColor: colors.textHint,
-        showSelectedLabels: true,
-        showUnselectedLabels: true,
-        items: [
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.home_outlined),
-            activeIcon: const Icon(Icons.home_rounded),
-            label: AppStrings.tabHome.tr,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.explore_outlined),
-            activeIcon: const Icon(Icons.explore_rounded),
-            label: AppStrings.tabExplore.tr,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.notifications_outlined),
-            activeIcon: const Icon(Icons.notifications_rounded),
-            label: AppStrings.tabAlerts.tr,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.bookmark_outline_rounded),
-            activeIcon: const Icon(Icons.bookmark_rounded),
-            label: AppStrings.tabSaved.tr,
-          ),
-          BottomNavigationBarItem(
-            icon: const Icon(Icons.person_outline_rounded),
-            activeIcon: const Icon(Icons.person_rounded),
-            label: AppStrings.tabProfile.tr,
-          ),
-        ],
-      ),
-    );
+        // ── Notch & Shape ─────────────────────────────────────────────────
+        gapLocation: GapLocation.none,
+        notchSmoothness: NotchSmoothness.verySmoothEdge,
+        leftCornerRadius: 24,
+        rightCornerRadius: 24,
+        // ── Colors ────────────────────────────────────────────────────────
+        backgroundColor: Theme.of(context).cardColor,
+        splashColor: colors.primary.withValues(alpha: 0.1),
+        splashSpeedInMilliseconds: 300,
+        // ── Height ────────────────────────────────────────────────────────
+        height: 60,
+      );
+    });
   }
 }
